@@ -1,0 +1,36 @@
+
+# Git
+.git/
+.gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment variables
+.env
+.env.*
+
+# Django
+db.sqlite3
+media/
+staticfiles/
+
+# Celery
+celerybeat-schedule*
+
+# IDE
+.idea/
+.vscode/
+
+# Tests and coverage
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.txt
+
+# System
+.DS_Store
+Thumbs.db
