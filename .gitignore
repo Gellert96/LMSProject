@@ -13,6 +13,7 @@ staticfiles/
 # Environment variables
 .env
 .env.*
+!.env.example
 celerybeat-schedule*
 
 # IDE
