@@ -1,4 +1,3 @@
-
 FROM python:3.14-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1
@@ -11,6 +10,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
+
+RUN find /app -type f -name "*.py" ! -name "manage.py" -exec chmod 644 {} +
 
 EXPOSE 8000
 

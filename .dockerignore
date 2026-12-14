@@ -1,4 +1,3 @@
-
 # Git
 .git/
 .gitignore
@@ -34,3 +33,7 @@ coverage.txt
 # System
 .DS_Store
 Thumbs.db
+
+# SSH private keys
+*.pem
+*.key
