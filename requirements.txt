@@ -12,3 +12,5 @@ tzdata==2026.5
 stripe==17.0.0
 celery[redis]==5.7.0
 python-dotenv
+psycopg[binary]
+drf-spectacular
