@@ -14,3 +14,4 @@ celery[redis]==5.7.0
 python-dotenv
 psycopg[binary]
 drf-spectacular
+gunicorn==27.0.1

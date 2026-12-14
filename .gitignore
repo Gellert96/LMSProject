@@ -14,7 +14,7 @@ staticfiles/
 .env
 .env.*
 !.env.example
-celerybeat-schedule*
+!.env.template
 
 # IDE
 .idea/
@@ -28,3 +28,13 @@ celerybeat-schedule*
 # System
 .DS_Store
 Thumbs.db
+
+# SSH private keys
+*.pem
+*.key
+
+# Celery Beat
+celerybeat-schedule*
+
+# Collected static files
+staticfiles/
