@@ -112,7 +112,7 @@ jobs:
           push: false
           tags: lmsproject:ci
           cache-from: type=gha
-          cache-to: type=gha,mode=maxname: LMSProject CI/CD
+          cache-to: type=gha,mode=max
 
 on:
   push:
