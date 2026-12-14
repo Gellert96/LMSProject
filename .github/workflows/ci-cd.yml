@@ -166,8 +166,8 @@ jobs:
               "docker compose -f docker-compose.prod.yml ps",
               "curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 3 --max-time 10 http://localhost/admin/login/ -o /dev/null",
               "docker compose -f docker-compose.prod.yml exec -T web python manage.py check",
-              "sudo -u ubuntu sed -i '/^APP_IMAGE=/d' .env",
-              "sudo -u ubuntu sh -c 'echo APP_IMAGE=\"$1\" >> .env' sh \"$APP_IMAGE\"",
+              "sudo -u ubuntu sed -i \"/^APP_IMAGE=/d\" .env",
+              "echo APP_IMAGE=\"$APP_IMAGE\" | sudo -u ubuntu tee -a .env > /dev/null",
               "sudo -u ubuntu chmod 600 .env"
             ],
             executionTimeout: ["600"]
