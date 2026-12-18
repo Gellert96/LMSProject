@@ -1,0 +1,69 @@
+
+name: SSH Connection Check
+
+on:
+  push:
+    branches:
+      - coursework/ci-cd
+    paths:
+      - ".github/workflows/ssh-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  ssh-check:
+    name: Check SSH connection through AWS SSM
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 5
+
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Install Session Manager plugin
+        run: |
+          curl --fail --silent --show-error --location \
+            https://s3.amazonaws.com/session-manager-downloads/plugin/latest/ubuntu_64bit/session-manager-plugin.deb \
+            -o /tmp/session-manager-plugin.deb
+
+          sudo dpkg -i /tmp/session-manager-plugin.deb
+          session-manager-plugin --version
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/lmsproject-ci-deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+
+          chmod 600 ~/.ssh/lmsproject-ci-deploy
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Test SSH connection
+        env:
+          INSTANCE_ID: ${{ secrets.EC2_INSTANCE_ID }}
+        run: |
+          ssh \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o HostKeyAlias="$INSTANCE_ID" \
+            -o ConnectTimeout=30 \
+            -o 'ProxyCommand=aws ssm start-session --target %h --document-name AWS-StartSSHSession --parameters portNumber=%p' \
+            -i ~/.ssh/lmsproject-ci-deploy \
+            "ubuntu@$INSTANCE_ID" \
+            'whoami && hostname && sudo -n docker --version && sudo -n docker compose version'
+
+      - name: Remove temporary SSH key
+        if: always()
+        run: rm -f ~/.ssh/lmsproject-ci-deploy
