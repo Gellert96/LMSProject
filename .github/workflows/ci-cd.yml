@@ -225,10 +225,10 @@ jobs:
           compose ps
 
           echo "Checking Django..."
-          compose exec -T web python manage.py check
+          compose exec -T web python manage.py check </dev/null
 
           echo "Checking Nginx..."
-          compose exec -T nginx nginx -t
+          compose exec -T nginx nginx -t </dev/null
 
           echo "Checking HTTP availability..."
           curl --fail --silent --show-error \
@@ -245,6 +245,9 @@ jobs:
           sed -i '/^APP_IMAGE=/d' .env
           printf '\nAPP_IMAGE=%s\n' "$APP_IMAGE" >> .env
           chmod 600 .env
+
+          echo "Verifying saved image tag..."
+          grep -Fx "APP_IMAGE=$APP_IMAGE" .env
 
           echo "Deployment completed successfully."
           REMOTE
